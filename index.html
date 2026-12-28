@@ -1764,7 +1764,11 @@ function boostStudent(uid) {
     state.boosted[uid] = true;
     save(); render();
     toast('Boosted ' + nameOf(uid) + ' 🔥');
-  }).catch(function (e) { toast('Boost failed: ' + e.message); });
+  }).catch(function (e) {
+    var m = String(e.message || e);
+    if (/permission|insufficient|not.?found/i.test(m)) m = 'this student\u2019s card is not ready yet \u2014 try again later';
+    toast('Boost failed: ' + m);
+  });
 }
 
 /* ---------- private messages (1 to 1) ---------- */
