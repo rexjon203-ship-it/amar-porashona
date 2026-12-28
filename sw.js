@@ -1,5 +1,5 @@
 /* Amar Porashona — offline cache */
-var CACHE = 'amarporashona-v28';
+var CACHE = 'amarporashona-v29';
 var FILES = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png',
   './privacy.html', './terms.html', './delete-account.html',
   './push-sw.js'];
