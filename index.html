@@ -2943,21 +2943,13 @@ function hl(text, q) {
   return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + q.length)) + '</mark>' + esc(t.slice(i + q.length));
 }
 
-function renderSearch() {
-  var q = String(state.searchQ || '').trim();
-  var html = '<div class="card anim" style="padding:10px 12px;margin-bottom:12px">' +
-    '<input id="searchInput" placeholder="Search notes, questions, tasks, exams..." value="' + esc(q) + '" maxlength="60">' +
-    '</div>';
-
+function searchResultsHtml(q) {
+  q = String(q || '').trim();
   if (q.length < 2) {
-    html += '<div class="card"><div class="empty">Type at least 2 letters to search.<br>' +
-      'Searches your notes, MCQ questions, tasks and exams — all offline.</div></div>';
-    view.innerHTML = html;
-    var si = document.getElementById('searchInput');
-    si.oninput = function () { state.searchQ = si.value; save(); render(); };
-    return;
+    return '<div class="card"><div class="empty">Type at least 2 letters.<br>' +
+      'Ei search tomake tomar <b>note</b>, <b>MCQ question</b>, <b>task</b>, <b>exam</b> ar ' +
+      '<b>chat message</b> — sob ek jaygay khuje debe (offline o kaj kore).</div></div>';
   }
-
   var lq = q.toLowerCase();
   var has = function (x) { return String(x || '').toLowerCase().indexOf(lq) >= 0; };
 
@@ -2967,45 +2959,90 @@ function renderSearch() {
   });
   var tasks = (state.tasks || []).filter(function (t) { return has(t.title) || has(t.subject); });
   var exams = (state.exams || []).filter(function (e) { return has(e.title) || has(e.note); });
-  var total = notes.length + qs.length + tasks.length + exams.length;
+  var chats = (state.messages || []).filter(function (m) { return has(m.text); }).slice(-40).reverse();
+  var total = notes.length + qs.length + tasks.length + exams.length + chats.length;
 
-  html += '<div style="font-size:12px;color:var(--mut);padding:0 4px 10px">' + total + ' result(s) for "' + esc(q) + '"</div>';
+  var html = '<div style="font-size:12px;color:var(--mut);padding:2px 4px 10px">' +
+    '<b style="color:var(--txt)">' + total + '</b> result(s) for "' + esc(q) + '"</div>';
 
   if (!total) {
-    html += '<div class="card"><div class="empty">Nothing found. Try another word.</div></div>';
+    return html + '<div class="card"><div class="empty">Nothing found for <b>' + esc(q) + '</b>.<br>' +
+      'Onno kono shobdo diye chesta koro.</div></div>';
   }
 
-  function section(title, icon, rows) {
+  function section(title, rows) {
     if (!rows.length) return '';
     return '<h2 class="sec">' + title + ' <span class="mut">' + rows.length + '</span></h2>' +
-      '<div class="card anim">' + rows.join('') + '</div>';
+      '<div class="card anim" style="padding:4px 12px">' + rows.join('') + '</div>';
   }
 
-  html += section('Notes', '📚', notes.slice(0, 12).map(function (n) {
+  html += section('Notes', notes.slice(0, 12).map(function (n) {
     return '<div class="sres"><div class="ic">📚</div><div><div class="tt">' + hl(n.title, q) + '</div>' +
       '<div class="ss">' + hl(String(n.body || '').slice(0, 90), q) + '</div></div></div>';
   }));
 
-  html += section('Questions', '🎯', qs.slice(0, 15).map(function (x) {
+  html += section('Questions', qs.slice(0, 15).map(function (x) {
     return '<div class="sres"><div class="ic">🎯</div><div><div class="tt">' + hl(x.q, q) + '</div>' +
       '<div class="ss">' + esc(x.s) + ' · answer: ' + esc(x.o[x.a]) + (x.board ? ' · ' + esc(boardLabel(x)) : '') + '</div></div></div>';
   }));
 
-  html += section('Tasks', '✅', tasks.slice(0, 12).map(function (t) {
+  html += section('Tasks', tasks.slice(0, 8).map(function (t) {
     return '<div class="sres"><div class="ic">✅</div><div><div class="tt">' + hl(t.title, q) + '</div>' +
       '<div class="ss">' + esc(t.subject || '—') + ' · ' + fmtDate(t.due) + ' · ' + (t.done ? 'done' : 'open') + '</div></div></div>';
   }));
 
-  html += section('Exams', '⏰', exams.slice(0, 12).map(function (e) {
+  html += section('Exams', exams.slice(0, 8).map(function (e) {
     return '<div class="sres"><div class="ic">⏰</div><div><div class="tt">' + hl(e.title, q) + '</div>' +
       '<div class="ss">' + fmtDate(e.date) + (e.note ? ' · ' + esc(e.note) : '') + '</div></div></div>';
   }));
 
-  html += '<div class="hint">Search covers your own notes, the ' + klassNow() + ' question bank, tasks and exams.</div>';
-  view.innerHTML = html;
+  html += section('Chat messages', chats.slice(0, 10).map(function (m) {
+    return '<div class="sres"><div class="ic">💬</div><div><div class="tt">' + hl(m.text, q) + '</div>' +
+      '<div class="ss">' + esc(m.room || 'chat') + ' · ' + esc(m.name || 'Student') + '</div></div></div>';
+  }));
 
-  var si2 = document.getElementById('searchInput');
-  si2.oninput = function () { state.searchQ = si2.value; save(); render(); si2.focus(); };
+  html += '<div class="hint">Search covers your notes, ' + klassNow() + ' question bank, tasks, exams and chat messages.</div>';
+  return html;
+}
+
+function renderSearch() {
+  var q = String(state.searchQ || '').trim();
+  view.innerHTML = '<div class="card anim" style="padding:8px 12px;margin-bottom:12px;display:flex;gap:8px;align-items:center">' +
+    '<span style="font-size:16px;flex:none">🔍</span>' +
+    '<input id="searchInput" placeholder="Search notes, questions, tasks, chat..." value="' + esc(q) + '" ' +
+    'maxlength="60" autocomplete="off" style="flex:1;border:0;background:transparent;padding:8px 0;font-size:15px">' +
+    '<button id="searchClear" class="icon-btn" title="Clear" style="flex:none;' + (q ? '' : 'display:none') + '">✕</button>' +
+    '</div><div id="sres"></div>';
+
+  var si = document.getElementById('searchInput');
+  var box = document.getElementById('sres');
+  var clr = document.getElementById('searchClear');
+  var timer = null;
+
+  var paint = function (val) {
+    box.innerHTML = searchResultsHtml(val);
+  };
+  var commit = function () {
+    state.searchQ = si.value;
+    save();
+    paint(state.searchQ);
+    if (clr) clr.style.display = si.value ? '' : 'none';
+  };
+
+  paint(q);
+
+  si.oninput = function () {
+    if (clr) clr.style.display = si.value ? '' : 'none';
+    clearTimeout(timer);
+    timer = setTimeout(commit, 130);
+  };
+  si.onkeydown = function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); commit(); }
+  };
+  if (clr) clr.onclick = function () {
+    si.value = ''; state.searchQ = ''; save(); paint(''); clr.style.display = 'none'; si.focus();
+  };
+  setTimeout(function () { try { si.focus(); } catch (e) {} }, 80);
 }
 
 /* ---------------- LEADERBOARD ---------------- */
@@ -3754,7 +3791,7 @@ function renderProfile() {
 
   html += '<div class="hint">Made by <b>Md. Rashed Khan</b> · ' +
     '<a href="mailto:Rexrashed2025@gmail.com" style="color:var(--acc);text-decoration:none">Rexrashed2025@gmail.com</a><br>' +
-    'Amar Porashona v19 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
+    'Amar Porashona v20 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
 
   view.innerHTML = html;
 
