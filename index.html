@@ -1695,7 +1695,8 @@ function pushProfile() {
       } };
       fetch(fbDoc('profiles/' + myUid()) +
         '?updateMask.fieldPaths=name&updateMask.fieldPaths=sid&updateMask.fieldPaths=klass' +
-        '&updateMask.fieldPaths=avatar&updateMask.fieldPaths=quizzes&updateMask.fieldPaths=best' +
+        '&updateMask.fieldPaths=avatar&updateMask.fieldPaths=boost' +
+        '&updateMask.fieldPaths=quizzes&updateMask.fieldPaths=best' +
         '&updateMask.fieldPaths=updated', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Sync.token },
@@ -3625,7 +3626,7 @@ function renderProfile() {
 
   html += '<div class="hint">Made by <b>Md. Rashed Khan</b> · ' +
     '<a href="mailto:Rexrashed2025@gmail.com" style="color:var(--acc);text-decoration:none">Rexrashed2025@gmail.com</a><br>' +
-    'Amar Porashona v17 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
+    'Amar Porashona v18 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
 
   view.innerHTML = html;
 
