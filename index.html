@@ -278,57 +278,135 @@
     *{animation:none!important;transition:none!important}
   }
 
-  /* ---------- messenger-style chat ---------- */
-  .mc-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
-  .mc-chips::-webkit-scrollbar{display:none}
-  .mc-chip{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);
-           background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:700;cursor:pointer}
-  .mc-chip.on{background:var(--acc);color:var(--accfg);border-color:transparent}
-  .mc-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
-  .mc-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+  /* ---------- messenger-style chat (v2 premium) ---------- */
+  /* inbox hero */
+  .mc-hero{position:relative;overflow:hidden;border-radius:18px;padding:16px 16px 15px;margin-bottom:14px;
+           background:linear-gradient(135deg,#1d4ed8,#7c3aed 55%,#db2777);color:#fff;
+           box-shadow:0 12px 30px rgba(29,78,216,.28)}
+  .mc-hero-bg{position:absolute;inset:auto -40px -70px auto;width:190px;height:190px;border-radius:50%;
+              background:radial-gradient(circle at 30% 30%,rgba(255,255,255,.35),transparent 65%)}
+  .mc-hero-in{position:relative;display:flex;align-items:flex-start;gap:10px}
+  .mc-hero-t{font-size:20px;font-weight:900;letter-spacing:.2px}
+  .mc-hero-s{font-size:12.5px;opacity:.92;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-hero-tags{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+  .mc-tag{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;
+          background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.28)}
+  .mc-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;
+           padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.16);
+           border:1px solid rgba(255,255,255,.26);flex:none}
+  .mc-live i{width:7px;height:7px;border-radius:50%;background:#fca5a5;display:block}
+  .mc-live.on i{background:#4ade80;box-shadow:0 0 0 3px rgba(74,222,128,.28)}
+  /* section labels */
+  .mc-sec{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 8px;
+          font-size:11px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:var(--mut)}
+  .mc-sec b{font-size:10.5px;background:var(--card2);border:1px solid var(--line);
+            padding:1px 8px;border-radius:99px;color:var(--mut)}
+  /* list rows */
+  .mc-list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  .mc-inbox{display:flex;flex-direction:column}
+  .mc-item{display:flex;gap:12px;align-items:center;padding:12px 14px;cursor:pointer;
+           border-bottom:1px solid var(--line);transition:background .14s}
+  .mc-item:last-child{border-bottom:0}
+  .mc-item:active,.mc-item:hover{background:var(--card2)}
+  .mc-item .t{flex:1;min-width:0}
+  .mc-item .n{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:6px}
+  .mc-item .l{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;
+              text-overflow:ellipsis;margin-top:2px}
+  .mc-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+  .mc-meta .tm{font-size:10.5px;color:var(--mut)}
+  .mc-roomav{width:46px;height:46px;border-radius:15px;flex:none;display:grid;place-items:center;
+             color:#fff;font-weight:900;font-size:16px;box-shadow:0 6px 16px rgba(0,0,0,.22)}
+  .mc-roomav.sm{width:38px;height:38px;border-radius:12px;font-size:13px}
+  .mc-avwrap{position:relative;flex:none}
+  .mc-dot{position:absolute;right:-1px;bottom:-1px;width:12px;height:12px;border-radius:50%;
+          background:#22c55e;border:2.5px solid var(--card)}
+  /* thread header */
+  .mc-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+  .mc-sticky{position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0 8px;margin-top:-6px}
+  .mc-back{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--card);
            color:var(--txt);font-size:17px;display:grid;place-items:center;cursor:pointer;flex:none}
-  .mc-title{font-size:15px;font-weight:800}
-  .mc-sub{font-size:11px;color:var(--mut)}
-  .mc-row{display:flex;gap:9px;margin:12px 0;align-items:flex-start}
+  .mc-back:active{transform:scale(.94)}
+  .mc-title{font-size:15.5px;font-weight:900}
+  .mc-sub{font-size:11px;color:var(--mut);margin-top:1px}
+  /* room chips */
+  .mc-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+  .mc-chips::-webkit-scrollbar{display:none}
+  .mc-chip{flex:none;padding:8px 15px;border-radius:99px;border:1px solid var(--line);
+           background:var(--card);color:var(--mut);font-size:12.5px;font-weight:800;cursor:pointer;
+           transition:.15s}
+  .mc-chip.on{background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;border-color:transparent;
+              box-shadow:0 6px 16px rgba(34,197,94,.3)}
+  /* bubbles */
+  .mc-row{display:flex;gap:9px;margin:10px 0;align-items:flex-end}
   .mc-row.me{flex-direction:row-reverse}
   .mc-av{width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;
          font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#ec4899,#8b5cf6);cursor:pointer}
   .mc-av img{width:100%;height:100%;object-fit:cover;display:block}
-  .mc-av.lg{width:64px;height:64px;font-size:26px;cursor:default}
-  .mc-body{max-width:76%;min-width:0}
-  .mc-top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin-bottom:3px}
-  .mc-sid{font-size:10px;background:rgba(120,150,190,.16);padding:1px 6px;border-radius:99px}
-  .mc-bub{background:var(--card2);border:1px solid var(--line);padding:9px 12px;border-radius:14px;
-          font-size:14px;word-break:break-word;white-space:pre-wrap}
-  .mc-row.me .mc-bub{background:var(--acc2);color:#fff;border-color:transparent}
-  .mc-tm{font-size:10px;color:var(--mut);margin-top:4px}
-  .mc-act{display:flex;gap:6px;margin-top:5px}
-  .mc-act button{font-size:10.5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);
-                 background:var(--card);color:var(--mut);cursor:pointer}
-  .mc-inbox{display:flex;flex-direction:column;gap:2px}
-  .mc-item{display:flex;gap:11px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
-  .mc-item:last-child{border-bottom:0}
-  .mc-item .t{flex:1;min-width:0}
-  .mc-item .n{font-size:14px;font-weight:700}
-  .mc-item .l{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-av.lg{width:78px;height:78px;font-size:30px;cursor:default}
+  .mc-body{max-width:78%;min-width:0}
+  .mc-top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin:0 2px 4px}
+  .mc-top b{color:var(--txt);font-size:11.5px}
+  .mc-sid{font-size:9.5px;background:rgba(120,150,190,.16);padding:1px 7px;border-radius:99px;font-weight:700}
+  .mc-bub{background:var(--card);border:1px solid var(--line);padding:10px 13px;
+          border-radius:16px 16px 16px 5px;font-size:14px;line-height:1.45;word-break:break-word;
+          white-space:pre-wrap;box-shadow:0 2px 8px rgba(0,0,0,.10)}
+  .mc-row.me .mc-bub{background:linear-gradient(135deg,#22c55e,#15a34a);color:#fff;border-color:transparent;
+                     border-radius:16px 16px 5px 16px;box-shadow:0 6px 18px rgba(34,197,94,.28)}
+  .mc-tm{font-size:10px;color:var(--mut);margin:5px 3px 0;display:flex;gap:5px;align-items:center}
+  .mc-row.me .mc-tm{justify-content:flex-end}
+  .mc-tick{color:#22c55e;font-size:11px;letter-spacing:-2px}
+  .mc-act{display:flex;gap:6px;margin-top:6px}
+  .mc-act button{font-size:10.5px;font-weight:700;padding:4px 10px;border-radius:99px;
+                 border:1px solid var(--line);background:var(--card);color:var(--mut);cursor:pointer}
   .mc-badge{min-width:21px;height:21px;border-radius:99px;background:var(--acc);color:var(--accfg);
-            font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px}
-  .mc-sheet{position:fixed;inset:0;background:rgba(4,8,16,.6);z-index:80;display:flex;align-items:flex-end}
-  .mc-sheet-in{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;
-               border-top:1px solid var(--line);padding:16px 16px 24px;text-align:center}
-  .mc-grab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 14px}
-  .mc-card-name{font-size:18px;font-weight:800;margin-top:10px}
-  .mc-card-id{font-size:12px;color:var(--mut);margin-top:2px}
-  .mc-stats{display:flex;justify-content:space-around;margin:16px 0 4px}
-  .mc-stats div b{display:block;font-size:15px}
-  .mc-stats div span{font-size:10.5px;color:var(--mut)}
+            font-size:11px;font-weight:900;display:grid;place-items:center;padding:0 6px}
+  /* day divider */
+  .chatday{display:flex;align-items:center;gap:10px;font-size:10.5px;color:var(--mut);
+           margin:14px 0 8px;font-weight:800;letter-spacing:.04em}
+  .chatday:before,.chatday:after{content:'';flex:1;height:1px;background:var(--line)}
+  /* composer */
+  .chatbox{position:sticky;bottom:88px;background:var(--bg);padding:10px 0 4px;margin-top:12px}
+  .mc-composer{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);
+               border-radius:99px;padding:5px 5px 5px 6px;box-shadow:0 8px 24px rgba(0,0,0,.16)}
+  .mc-composer input{flex:1;border:0!important;background:transparent!important;padding:10px 6px!important;
+                     border-radius:99px!important;box-shadow:none!important;font-size:14px}
+  .mc-composer input:focus{outline:none}
+  .sendbtn{width:42px;height:42px;border-radius:50%;border:0;flex:0 0 auto;cursor:pointer;
+           background:linear-gradient(135deg,#22c55e,#16a34a);color:#fff;font-size:16px;
+           display:grid;place-items:center;box-shadow:0 6px 16px rgba(34,197,94,.35);transition:transform .12s}
+  .sendbtn:active{transform:scale(.92)}
+  /* student card sheet */
+  .mc-sheet{position:fixed;inset:0;background:rgba(4,8,16,.62);z-index:80;display:flex;align-items:flex-end;
+            backdrop-filter:blur(3px)}
+  .mc-sheet-in{position:relative;background:var(--card);width:100%;max-width:520px;margin:0 auto;
+               border-radius:26px 26px 0 0;border-top:1px solid var(--line);
+               padding:0 16px 26px;text-align:center;animation:mcup .28s cubic-bezier(.2,.9,.3,1.1) both}
+  @keyframes mcup{from{transform:translateY(26px);opacity:.6}to{transform:none;opacity:1}}
+  .mc-cover{height:88px;margin:0 -16px 0;border-radius:26px 26px 0 0;
+            background:linear-gradient(135deg,#1d4ed8,#7c3aed 55%,#db2777);position:relative}
+  .mc-grab{position:absolute;left:50%;transform:translateX(-50%);top:8px;width:44px;height:4px;
+           border-radius:99px;background:rgba(255,255,255,.5)}
+  .mc-card-av{margin:-42px auto 0;position:relative;z-index:2;width:84px;height:84px;border-radius:50%;
+              padding:3px;background:var(--card);box-shadow:0 10px 26px rgba(0,0,0,.28)}
+  .mc-card-av .mc-av.lg{width:78px;height:78px}
+  .mc-card-name{font-size:19px;font-weight:900;margin-top:10px}
+  .mc-card-id{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:7px}
+  .mc-card-id span{font-size:11px;font-weight:800;color:var(--mut);background:var(--card2);
+                   border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+  .mc-stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0 0}
+  .mc-stat{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:10px 6px}
+  .mc-stat b{display:block;font-size:16px;font-weight:900}
+  .mc-stat span{font-size:10px;color:var(--mut);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
   .mc-actions{display:flex;gap:9px;margin-top:16px}
-  .mc-actions button{flex:1;padding:13px;border-radius:12px;font-weight:800;font-size:14px;
-                     border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
-  .mc-actions button.boost{background:rgba(245,158,11,.16);border-color:#f59e0b;color:#f0b34a}
-  .mc-actions button.msg{background:var(--acc);border-color:transparent;color:var(--accfg)}
-  .mc-actions button.done{opacity:.65}
-  .mc-note{font-size:11px;color:var(--mut);margin-top:10px}
+  .mc-actions button{flex:1;padding:14px;border-radius:15px;font-weight:900;font-size:14px;cursor:pointer;
+                     border:1px solid var(--line);background:var(--card2);color:var(--txt);transition:transform .12s}
+  .mc-actions button:active{transform:scale(.97)}
+  .mc-actions button.boost{background:linear-gradient(135deg,#f59e0b,#ef4444);border-color:transparent;
+                           color:#1b1003;box-shadow:0 8px 20px rgba(245,158,11,.32)}
+  .mc-actions button.msg{background:linear-gradient(135deg,#3b82f6,#6366f1);border-color:transparent;
+                         color:#fff;box-shadow:0 8px 20px rgba(59,130,246,.32)}
+  .mc-actions button.done{opacity:.6}
+  .mc-note{font-size:11px;color:var(--mut);margin-top:12px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -3182,40 +3260,78 @@ function dmPeers() {
   return out;
 }
 
+/* ---- chat design helpers (v2) ---- */
+var ROOM_GRAD = {
+  'Class 8': 'linear-gradient(135deg,#22c55e,#0ea5e9)',
+  'Class 9': 'linear-gradient(135deg,#06b6d4,#3b82f6)',
+  'Class 10': 'linear-gradient(135deg,#3b82f6,#8b5cf6)',
+  'Class 11': 'linear-gradient(135deg,#8b5cf6,#ec4899)',
+  'Class 12': 'linear-gradient(135deg,#ec4899,#f59e0b)',
+  'Everyone': 'linear-gradient(135deg,#f59e0b,#ef4444)'
+};
+function roomGrad(r) { return ROOM_GRAD[r] || 'linear-gradient(135deg,#22c55e,#0ea5e9)'; }
+function roomNum(r) { var m = String(r).match(/[0-9]+/); return m ? m[0] : 'ALL'; }
+function clockOf(ts) {
+  try { return new Date(Number(ts) || Date.now()).toTimeString().slice(0, 5); } catch (e) { return ''; }
+}
+function composerHtml(placeholder) {
+  return '<div class="chatbox"><div class="mc-composer">' +
+    '<input id="msgInput" placeholder="' + esc(placeholder) + '" maxlength="400" autocomplete="off">' +
+    '<button class="sendbtn" id="sendBtn" title="Send">&#10148;</button></div></div>';
+}
+
 function inboxHtml() {
   var live = cloudReady();
-  var html = '<div class="mc-head"><div style="flex:1">' +
-    '<div class="mc-title">Messages</div>' +
-    '<div class="mc-sub">' + esc(account.name || 'Student') + ' · ' + esc(ensureSid()) +
-    ' · ' + esc(klassNow()) + '</div></div>' +
-    '<span class="pill ' + (live ? 'g' : 'y') + '">' + (live ? 'Live' : 'Offline') + '</span></div>';
+  var html = '<div class="mc-hero">' +
+    '<div class="mc-hero-bg"></div>' +
+    '<div class="mc-hero-in">' +
+      '<div style="flex:1;min-width:0">' +
+        '<div class="mc-hero-t">Messages</div>' +
+        '<div class="mc-hero-s">' + esc(account.name || 'Student') + '</div>' +
+        '<div class="mc-hero-tags"><span class="mc-tag">' + esc(ensureSid()) + '</span>' +
+          '<span class="mc-tag">' + esc(klassNow()) + '</span></div>' +
+      '</div>' +
+      '<div class="mc-live ' + (live ? 'on' : '') + '"><i></i>' + (live ? 'Live' : 'Offline') + '</div>' +
+    '</div></div>';
 
   var peers = dmPeers();
-  html += '<div class="card" style="padding:6px 12px"><div class="mc-inbox">';
+
+  html += '<div class="mc-sec"><span>Class rooms</span><b>' + chatRooms().length + '</b></div>';
+  html += '<div class="mc-list">';
   chatRooms().forEach(function (r) {
-    var unread = (roomMessages(r) || []).filter(function (m) {
+    var msgs = roomMessages(r) || [];
+    var last = msgs.length ? msgs[msgs.length - 1] : null;
+    var unread = msgs.filter(function (m) {
       return m.uid !== myChatId() && m.ts > Number(state.chatSeen || 0);
     }).length;
     html += '<div class="mc-item" data-mc-room="' + esc(r) + '">' +
-      '<div class="mc-av" style="background:linear-gradient(135deg,#22c55e,#0ea5e9)">#</div>' +
-      '<div class="t"><div class="n">' + esc(r) + ' chat</div>' +
+      '<div class="mc-roomav" style="background:' + roomGrad(r) + '"><b>' + esc(roomNum(r)) + '</b></div>' +
+      '<div class="t"><div class="n">' + esc(r) + '</div>' +
       '<div class="l">' + esc(roomPreview(r)) + '</div></div>' +
-      (unread ? '<div class="mc-badge">' + unread + '</div>' : '') + '</div>';
+      '<div class="mc-meta"><div class="tm">' + esc(last ? clockOf(last.ts) : '') + '</div>' +
+      (unread ? '<div class="mc-badge">' + (unread > 9 ? '9+' : unread) + '</div>' : '') +
+      '</div></div>';
   });
-  peers.forEach(function (p) {
-    var n = dmUnread(p.uid);
-    html += '<div class="mc-item" data-mc-dm="' + esc(p.uid) + '">' +
-      cardAvatarHtml(p.uid, 'mc-av') +
-      '<div class="t"><div class="n">' + esc(nameOf(p.uid)) + '</div>' +
-      '<div class="l">' + esc(p.last ? String(p.last.text).slice(0, 42) : 'Private chat') + '</div></div>' +
-      (n ? '<div class="mc-badge">' + n + '</div>' : '') + '</div>';
-  });
-  html += '</div></div>';
+  html += '</div>';
 
-  if (!peers.length) {
-    html += '<div class="hint">Karo profile e tap koro → <b>Message</b> chapo, tokhon private chat shuru hobe. ' +
-      'Class er chat e sobai dekhte parbe, private chat e shudhu duijon.</div>';
+  if (peers.length) {
+    html += '<div class="mc-sec"><span>Private chats</span><b>' + peers.length + '</b></div>';
+    html += '<div class="mc-list">';
+    peers.forEach(function (p) {
+      var n = dmUnread(p.uid);
+      html += '<div class="mc-item" data-mc-dm="' + esc(p.uid) + '">' +
+        '<div class="mc-avwrap">' + cardAvatarHtml(p.uid, 'mc-av') + '<i class="mc-dot"></i></div>' +
+        '<div class="t"><div class="n">' + esc(nameOf(p.uid)) + '</div>' +
+        '<div class="l">' + esc(p.last ? String(p.last.text).slice(0, 42) : 'Private chat') + '</div></div>' +
+        '<div class="mc-meta"><div class="tm">' + esc(p.last ? clockOf(p.last.ts) : '') + '</div>' +
+        (n ? '<div class="mc-badge">' + (n > 9 ? '9+' : n) + '</div>' : '') + '</div></div>';
+    });
+    html += '</div>';
   }
+
+  html += '<div class="hint" style="margin-top:14px">' +
+    'Karo <b>chhobi te tap</b> koro → tar <b>card</b> khulbe → <b>Boost</b> (pochhondo) ba <b>Message</b> (private chat). ' +
+    'Class room e sobai dekhte pabe, private chat e shudhu duijon.</div>';
   html += '<div class="hint">Be kind. Do not share passwords or personal details.</div>';
   return html;
 }
@@ -3225,16 +3341,17 @@ function bubbleHtml(m, opts) {
   var mine = !!opts.mine;
   var uid = mine ? myUid() : String(m.uid || '').replace(/^fb_/, '');
   var who = opts.name || nameOf(uid) || m.name || 'Student';
+  var p = profOf(uid) || {};
   var h = '<div class="mc-row' + (mine ? ' me' : '') + '">';
-  if (!mine) h += '<div class="mc-av" data-mc-av="' + esc(uid) + '">' + (profOf(uid).avatar ?
-    '<img src="' + esc(profOf(uid).avatar) + '" alt="">' : esc(initialOf(who))) + '</div>';
+  if (!mine) h += '<div class="mc-av" data-mc-av="' + esc(uid) + '">' + (p.avatar ?
+    '<img src="' + esc(p.avatar) + '" alt="">' : esc(initialOf(who))) + '</div>';
   h += '<div class="mc-body">';
   if (!mine) {
-    h += '<div class="mc-top"><b style="color:var(--txt)">' + esc(who) + '</b>' +
+    h += '<div class="mc-top"><b>' + esc(who) + '</b>' +
       '<span class="mc-sid">' + esc(sidOf(uid)) + '</span></div>';
   }
   h += '<div class="mc-bub">' + esc(m.text) + '</div>';
-  h += '<div class="mc-tm">' + esc(fmtTime(m.ts)) + (mine ? ' · sent' : '') + '</div>';
+  h += '<div class="mc-tm">' + esc(fmtTime(m.ts)) + (mine ? '<span class="mc-tick">&#10003;&#10003;</span>' : '') + '</div>';
   if (!mine && opts.actions) {
     h += '<div class="mc-act">' +
       '<button data-mc-report="' + esc(m.id) + '">Report</button>' +
@@ -3254,10 +3371,15 @@ function roomThreadHtml(room) {
   var msgs = all.filter(function (m) { return blocked.indexOf(m.uid) < 0; });
   var hidden = all.length - msgs.length;
   var live = cloudReady();
+  var people = {};
+  msgs.forEach(function (m) { if (m.uid) people[m.uid] = 1; });
+  var count = Object.keys(people).length;
 
-  var html = '<div class="mc-head"><button class="mc-back" data-mc-back>&larr;</button>' +
-    '<div style="flex:1"><div class="mc-title">' + esc(room) + ' chat</div>' +
-    '<div class="mc-sub">sobai dekhte pabe · ' + msgs.length + ' message(s)</div></div>' +
+  var html = '<div class="mc-head mc-sticky"><button class="mc-back" data-mc-back>&larr;</button>' +
+    '<div class="mc-roomav sm" style="background:' + roomGrad(room) + '"><b>' + esc(roomNum(room)) + '</b></div>' +
+    '<div style="flex:1;min-width:0"><div class="mc-title">' + esc(room) + '</div>' +
+    '<div class="mc-sub">' + (count ? count + ' student' + (count > 1 ? 's' : '') + ' · ' : '') +
+    'sobai dekhte pabe</div></div>' +
     '<span class="pill ' + (live ? 'g' : 'y') + '">' + (live ? 'Live' : 'Offline') + '</span></div>';
 
   html += '<div class="mc-chips">' + chatRooms().map(function (r) {
@@ -3265,7 +3387,8 @@ function roomThreadHtml(room) {
   }).join('') + '</div>';
 
   if (!msgs.length) {
-    html += '<div class="card"><div class="empty">No messages in <b>' + esc(room) + '</b> yet.<br>Say hi to your classmates</div></div>';
+    html += '<div class="mc-list"><div class="empty" style="padding:26px 16px">' +
+      'No messages in <b>' + esc(room) + '</b> yet.<br>Say hi to your classmates 👋</div></div>';
   } else {
     var lastDay = '';
     msgs.forEach(function (m) {
@@ -3278,9 +3401,7 @@ function roomThreadHtml(room) {
     html += '<div class="hint">' + hidden + ' message(s) hidden — you blocked that user (Profile → Safety).</div>';
   }
 
-  html += '<div class="chatbox">' +
-    '<input id="msgInput" placeholder="Message ' + esc(room) + '..." maxlength="400" autocomplete="off">' +
-    '<button class="sendbtn" id="sendBtn" title="Send">&#10148;</button></div>';
+  html += composerHtml('Message ' + room + '...');
 
   if (live) html += '<div style="text-align:right;padding:4px 2px">' +
     '<button class="btn ghost sm" id="mcRefresh">Refresh</button></div>';
@@ -3289,27 +3410,30 @@ function roomThreadHtml(room) {
 
 function dmThreadHtml(uid) {
   var list = dmList(uid);
-  var html = '<div class="mc-head"><button class="mc-back" data-mc-back>&larr;</button>' +
-    cardAvatarHtml(uid, 'mc-av') +
-    '<div style="flex:1"><div class="mc-title">' + esc(nameOf(uid)) + '</div>' +
+  var live = cloudReady();
+  var html = '<div class="mc-head mc-sticky"><button class="mc-back" data-mc-back>&larr;</button>' +
+    '<div class="mc-avwrap">' + cardAvatarHtml(uid, 'mc-av') + '<i class="mc-dot"></i></div>' +
+    '<div style="flex:1;min-width:0"><div class="mc-title">' + esc(nameOf(uid)) + '</div>' +
     '<div class="mc-sub">' + esc(sidOf(uid)) + ' · private chat</div></div>' +
-    '<span class="pill ' + (cloudReady() ? 'g' : 'y') + '">' + (cloudReady() ? 'Live' : 'Offline') + '</span></div>';
+    '<span class="pill ' + (live ? 'g' : 'y') + '">' + (live ? 'Live' : 'Offline') + '</span></div>';
 
-  html += '<div class="hint" style="margin-bottom:10px">Ei kotha shudhu tumi ar ' +
+  html += '<div class="hint" style="margin-bottom:10px">🔒 Ei kotha shudhu tumi ar ' +
     esc(nameOf(uid)) + ' dekhte parbe.</div>';
 
   if (!list.length) {
-    html += '<div class="card"><div class="empty">No messages yet. Say salam to ' + esc(nameOf(uid)) + '</div></div>';
+    html += '<div class="mc-list"><div class="empty" style="padding:26px 16px">' +
+      'No messages yet. Say salam to ' + esc(nameOf(uid)) + ' 👋</div></div>';
   } else {
+    var lastDay = '';
     list.forEach(function (m) {
+      var dl = dayLabel(m.ts);
+      if (dl !== lastDay) { html += '<div class="chatday">' + esc(dl) + '</div>'; lastDay = dl; }
       html += bubbleHtml({ id: m.id, text: m.text, ts: m.ts, uid: m.from, cloud: true },
         { mine: m.mine, name: m.mine ? (account.name || 'You') : nameOf(uid) });
     });
   }
 
-  html += '<div class="chatbox">' +
-    '<input id="msgInput" placeholder="Message ' + esc(nameOf(uid)) + '..." maxlength="400" autocomplete="off">' +
-    '<button class="sendbtn" id="sendBtn" title="Send">&#10148;</button></div>';
+  html += composerHtml('Message ' + nameOf(uid) + '...');
   return html;
 }
 
@@ -3317,24 +3441,24 @@ function cardHtml(uid) {
   var p = profOf(uid) || {};
   var mine = uid === myUid();
   var boosted = !!(state.boosted || {})[uid];
-  return '<div class="mc-sheet" data-mc-sheet>' +
-    '<div class="mc-sheet-in">' +
-    '<div class="mc-grab"></div>' +
-    cardAvatarHtml(uid, 'mc-av lg').replace('mc-av lg', 'mc-av lg') +
+  return '<div class="mc-sheet" data-mc-sheet><div class="mc-sheet-in">' +
+    '<div class="mc-cover"><div class="mc-grab"></div></div>' +
+    '<div class="mc-card-av">' + cardAvatarHtml(uid, 'mc-av lg') + '</div>' +
     '<div class="mc-card-name">' + esc(p.name || 'Student') + (mine ? ' (you)' : '') + '</div>' +
-    '<div class="mc-card-id">' + esc(sidOf(uid)) + (p.klass ? ' · ' + esc(p.klass) : '') + '</div>' +
-    '<div class="mc-stats">' +
-    '<div><b>' + boostOf(uid) + '</b><span>boosts</span></div>' +
-    '<div><b>' + (p.quizzes || 0) + '</b><span>quizzes</span></div>' +
-    '<div><b>' + (p.best || 0) + '%</b><span>best</span></div>' +
+    '<div class="mc-card-id"><span>🆔 ' + esc(sidOf(uid)) + '</span>' +
+      (p.klass ? '<span>🎓 ' + esc(p.klass) + '</span>' : '') + '</div>' +
+    '<div class="mc-stats3">' +
+      '<div class="mc-stat"><b>' + boostOf(uid) + '</b><span>Boosts</span></div>' +
+      '<div class="mc-stat"><b>' + (p.quizzes || 0) + '</b><span>Quizzes</span></div>' +
+      '<div class="mc-stat"><b>' + (p.best || 0) + '%</b><span>Best</span></div>' +
     '</div>' +
     (mine ? '<div class="mc-note">Ei ta tomar card. Onno ke tap korle ei card ta dekhte pabe.</div>' :
       '<div class="mc-actions">' +
       '<button class="boost' + (boosted ? ' done' : '') + '" data-mc-boost="' + esc(uid) + '">' +
-      (boosted ? 'Boosted' : 'Boost') + '</button>' +
-      '<button class="msg" data-mc-msg="' + esc(uid) + '">Message</button>' +
+      (boosted ? '🔥 Boosted' : '🔥 Boost') + '</button>' +
+      '<button class="msg" data-mc-msg="' + esc(uid) + '">💬 Message</button>' +
       '</div>' +
-      '<div class="mc-note">Boost = pochhondo janano. Message = private chat.</div>') +
+      '<div class="mc-note">Boost = pochhondo janano · Message = private chat</div>') +
     '<div style="margin-top:14px"><button class="btn ghost" data-mc-close style="width:100%">Close</button></div>' +
     '</div></div>';
 }
@@ -3630,7 +3754,7 @@ function renderProfile() {
 
   html += '<div class="hint">Made by <b>Md. Rashed Khan</b> · ' +
     '<a href="mailto:Rexrashed2025@gmail.com" style="color:var(--acc);text-decoration:none">Rexrashed2025@gmail.com</a><br>' +
-    'Amar Porashona v18 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
+    'Amar Porashona v19 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
 
   view.innerHTML = html;
 
