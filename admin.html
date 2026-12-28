@@ -90,7 +90,11 @@
 
 <script>
 /* ------------------------------------------------------------------ config */
-var ADMIN_UID = 'sV5q3moE6HOie9gvWlvSc9c9cvl1';
+var ADMIN_UIDS = [
+  'sV5q3moE6HOie9gvWlvSc9c9cvl1',
+  'jL4g8vj1uVPpYvfnIxnf0kIRRFn1'
+];
+var ADMIN_UID = ADMIN_UIDS[0];
 var CFG = {
   apiKey: 'AIzaSyBfxUFZwpxTX8BX2qXzi8LmHn2S39qS5ww',
   authDomain: 'amar-poramorsho.firebaseapp.com',
@@ -163,7 +167,7 @@ function signIn(){
     }
     var uid = j.localId;
     $('pw').value = '';
-    if (uid !== ADMIN_UID) {
+    if (ADMIN_UIDS.indexOf(uid) < 0) {
       setMsg($('loginMsg'), 'This account is not the admin. Signed in uid: ' + uid, 'err');
       return;
     }
