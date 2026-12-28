@@ -277,6 +277,58 @@
   @media (prefers-reduced-motion: reduce){
     *{animation:none!important;transition:none!important}
   }
+
+  /* ---------- messenger-style chat ---------- */
+  .mc-chips{display:flex;gap:7px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+  .mc-chips::-webkit-scrollbar{display:none}
+  .mc-chip{flex:none;padding:7px 14px;border-radius:99px;border:1px solid var(--line);
+           background:var(--card2);color:var(--mut);font-size:12.5px;font-weight:700;cursor:pointer}
+  .mc-chip.on{background:var(--acc);color:var(--accfg);border-color:transparent}
+  .mc-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+  .mc-back{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card);
+           color:var(--txt);font-size:17px;display:grid;place-items:center;cursor:pointer;flex:none}
+  .mc-title{font-size:15px;font-weight:800}
+  .mc-sub{font-size:11px;color:var(--mut)}
+  .mc-row{display:flex;gap:9px;margin:12px 0;align-items:flex-start}
+  .mc-row.me{flex-direction:row-reverse}
+  .mc-av{width:34px;height:34px;border-radius:50%;flex:none;overflow:hidden;display:grid;place-items:center;
+         font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#ec4899,#8b5cf6);cursor:pointer}
+  .mc-av img{width:100%;height:100%;object-fit:cover;display:block}
+  .mc-av.lg{width:64px;height:64px;font-size:26px;cursor:default}
+  .mc-body{max-width:76%;min-width:0}
+  .mc-top{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--mut);margin-bottom:3px}
+  .mc-sid{font-size:10px;background:rgba(120,150,190,.16);padding:1px 6px;border-radius:99px}
+  .mc-bub{background:var(--card2);border:1px solid var(--line);padding:9px 12px;border-radius:14px;
+          font-size:14px;word-break:break-word;white-space:pre-wrap}
+  .mc-row.me .mc-bub{background:var(--acc2);color:#fff;border-color:transparent}
+  .mc-tm{font-size:10px;color:var(--mut);margin-top:4px}
+  .mc-act{display:flex;gap:6px;margin-top:5px}
+  .mc-act button{font-size:10.5px;padding:4px 9px;border-radius:99px;border:1px solid var(--line);
+                 background:var(--card);color:var(--mut);cursor:pointer}
+  .mc-inbox{display:flex;flex-direction:column;gap:2px}
+  .mc-item{display:flex;gap:11px;align-items:center;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+  .mc-item:last-child{border-bottom:0}
+  .mc-item .t{flex:1;min-width:0}
+  .mc-item .n{font-size:14px;font-weight:700}
+  .mc-item .l{font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-badge{min-width:21px;height:21px;border-radius:99px;background:var(--acc);color:var(--accfg);
+            font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 6px}
+  .mc-sheet{position:fixed;inset:0;background:rgba(4,8,16,.6);z-index:80;display:flex;align-items:flex-end}
+  .mc-sheet-in{background:var(--card);width:100%;max-width:520px;margin:0 auto;border-radius:22px 22px 0 0;
+               border-top:1px solid var(--line);padding:16px 16px 24px;text-align:center}
+  .mc-grab{width:44px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 14px}
+  .mc-card-name{font-size:18px;font-weight:800;margin-top:10px}
+  .mc-card-id{font-size:12px;color:var(--mut);margin-top:2px}
+  .mc-stats{display:flex;justify-content:space-around;margin:16px 0 4px}
+  .mc-stats div b{display:block;font-size:15px}
+  .mc-stats div span{font-size:10.5px;color:var(--mut)}
+  .mc-actions{display:flex;gap:9px;margin-top:16px}
+  .mc-actions button{flex:1;padding:13px;border-radius:12px;font-weight:800;font-size:14px;
+                     border:1px solid var(--line);background:var(--card2);color:var(--txt);cursor:pointer}
+  .mc-actions button.boost{background:rgba(245,158,11,.16);border-color:#f59e0b;color:#f0b34a}
+  .mc-actions button.msg{background:var(--acc);border-color:transparent;color:var(--accfg)}
+  .mc-actions button.done{opacity:.65}
+  .mc-note{font-size:11px;color:var(--mut);margin-top:10px}
 </style>
 </head>
 <body>
@@ -474,7 +526,9 @@ function setPhoto(dataUri) {
   accounts.forEach(function (a) {
     if (a.id === account.id) a.photo = account.photo;
   });
-  saveAccounts(); render();
+  saveAccounts();
+  try { pushProfile(); } catch (e) {}
+  render();
   toast(dataUri ? 'Photo updated' : 'Photo removed');
 }
 
@@ -502,6 +556,7 @@ function blankState() {
     routine: [], tasks: [], exams: [], notes: [], expenses: [],
     questions: [], results: [],
     messages: [], chatRoom: '', chatSeen: 0, blocked: [], reports: [],
+    sid: '', profiles: {}, boosted: {}, dm: {}, dmSeen: {},
     streaks: { count: 0, best: 0, last: '' }, reminders: false, notifyDate: '',
     scores: [], rankClass: '', searchQ: '', lang: 'en', pushOn: false, pushEnd: '',
     onboarded: false, lastExport: '', liveQuiz: null,
@@ -531,10 +586,16 @@ function saveAccounts() { writeJSON(ACC_KEY, accounts); }
 
 function bootCloud() {
   try {
+    if (account) { try { ensureSid(); } catch (e) {} }
     if (account && Sync.cfg && Sync.cfg.apiKey && Sync.cfg.projectId && !Sync.token) {
       autoAnonSignIn().then(function (ok) {
-        if (ok) { try { render(); } catch (e) {} }
+        if (ok) {
+          try { pushProfile(); } catch (e) {}
+          try { render(); } catch (e) {}
+        }
       });
+    } else if (account && cloudReady()) {
+      try { pushProfile(); } catch (e) {}
     }
   } catch (e) {}
 }
@@ -548,6 +609,7 @@ function signIn(id) {
   try { store.setItem(CUR_KEY, acc.id); } catch (e) {}
   state = loadAccountData(acc.id);
   if (!state.klass) state.klass = acc.klass || 'Class 10';
+  if (!state.sid) state.sid = '';
   if (state.tab === 'profile' || state.tab === 'quiz') state.tab = 'home';
   updateStreak();
   if (!acc.klass) { acc.klass = state.klass; saveAccounts(); }
@@ -1545,6 +1607,231 @@ function myChatId() {
   if (Sync.uid) return 'fb_' + Sync.uid;
   return 'local_' + (account ? account.id : 'anon');
 }
+/* ---------- student identity (public card) ---------- */
+function myUid() { return Sync.uid || ''; }
+function profOf(uid) { return (state.profiles || {})[uid] || {}; }
+function sidOf(uid) {
+  var p = profOf(uid);
+  if (p && p.sid) return p.sid;
+  var raw = String(uid || '').replace(/^fb_/, '');
+  return raw ? 'AP-' + raw.slice(0, 4).toUpperCase() : 'AP';
+}
+function ensureSid() {
+  if (state.sid) return state.sid;
+  var k = String(klassNow()).replace(/[^0-9]/g, '') || '10';
+  state.sid = 'AP-' + k + '-' + (1000 + Math.floor(Math.random() * 9000));
+  save();
+  return state.sid;
+}
+function nameOf(uid) {
+  var p = profOf(uid);
+  if (p && p.name) return p.name;
+  return 'Student';
+}
+function cardAvatarHtml(uid, cls) {
+  var p = profOf(uid) || {};
+  if (p.avatar) return '<div class="' + cls + '"><img src="' + esc(p.avatar) + '" alt=""></div>';
+  return '<div class="' + cls + '">' + esc(initialOf(p.name || 'Student')) + '</div>';
+}
+function bestOf(uid) {
+  var p = profOf(uid);
+  return p && p.best !== undefined ? Number(p.best) || 0 : 0;
+}
+function bestScore() {
+  var b = 0;
+  (state.results || []).forEach(function (r) {
+    var v = Number(r.percent !== undefined ? r.percent : (r.score !== undefined ? r.score : 0)) || 0;
+    if (v > b) b = v;
+  });
+  return Math.round(b);
+}
+function boostOf(uid) {
+  var p = profOf(uid);
+  return p && p.boost !== undefined ? Number(p.boost) || 0 : 0;
+}
+
+/* shrink the 256px profile photo down to 96px for the public card */
+function smallPhoto(cb) {
+  if (!account || !account.photo) return cb('');
+  try {
+    var img = new Image();
+    img.onload = function () {
+      try {
+        var MAX = 96;
+        var scale = Math.min(1, MAX / Math.max(img.width || MAX, img.height || MAX));
+        var cw = Math.max(1, Math.round((img.width || MAX) * scale));
+        var ch = Math.max(1, Math.round((img.height || MAX) * scale));
+        var c = document.createElement('canvas');
+        c.width = cw; c.height = ch;
+        c.getContext('2d').drawImage(img, 0, 0, cw, ch);
+        cb(c.toDataURL('image/jpeg', 0.7));
+      } catch (e) { cb(''); }
+    };
+    img.onerror = function () { cb(''); };
+    img.src = account.photo;
+  } catch (e) { cb(''); }
+}
+
+var DOCS = 'https://firestore.googleapis.com/v1/projects/';
+
+function fbDoc(path) {
+  return DOCS + encodeURIComponent(Sync.cfg.projectId) + '/databases/(default)/documents/' + path;
+}
+
+function pushProfile() {
+  if (!cloudReady() || !myUid()) return Promise.resolve(false);
+  ensureSid();
+  return new Promise(function (resolve) {
+    smallPhoto(function (av) {
+      var body = { fields: {
+        name: { stringValue: String(account.name || 'Student').slice(0, 40) },
+        sid: { stringValue: ensureSid() },
+        klass: { stringValue: String(klassNow()) },
+        avatar: { stringValue: av || '' },
+        boost: { integerValue: String(boostOf(myUid())) },
+        quizzes: { integerValue: String((state.results || []).length) },
+        best: { integerValue: String(bestScore()) },
+        updated: { integerValue: String(Date.now()) }
+      } };
+      fetch(fbDoc('profiles/' + myUid()) +
+        '?updateMask.fieldPaths=name&updateMask.fieldPaths=sid&updateMask.fieldPaths=klass' +
+        '&updateMask.fieldPaths=avatar&updateMask.fieldPaths=quizzes&updateMask.fieldPaths=best' +
+        '&updateMask.fieldPaths=updated', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Sync.token },
+        body: JSON.stringify(body)
+      }).then(function (r) { return r.json(); }).then(function (j) {
+        if (!j.error) {
+          state.profiles[myUid()] = {
+            name: account.name, sid: ensureSid(), klass: klassNow(), avatar: av,
+            boost: boostOf(myUid()), quizzes: (state.results || []).length, best: bestScore()
+          };
+          save();
+        }
+        resolve(!j.error);
+      }).catch(function () { resolve(false); });
+    });
+  });
+}
+
+/* fetch the public cards we do not have yet (only the ones on screen) */
+function ensureProfiles(uids) {
+  if (!cloudReady()) return;
+  var todo = [];
+  uids.forEach(function (u) {
+    if (!u || u.indexOf('fb_') !== 0) return;
+    if (state.profiles[u.replace(/^fb_/, '')] || state.profiles[u]) return;
+    if (todo.indexOf(u) < 0) todo.push(u);
+  });
+  if (!todo.length) return;
+  var changed = false;
+  Promise.all(todo.map(function (u) {
+    var uid = u.replace(/^fb_/, '');
+    return fetch(fbDoc('profiles/' + uid), { headers: { Authorization: 'Bearer ' + Sync.token } })
+      .then(function (r) { return r.json(); }).then(function (j) {
+        if (j.error) { state.profiles[uid] = { name: 'Student' }; return; }
+        var f = j.fields || {};
+        state.profiles[uid] = {
+          name: (f.name && f.name.stringValue) || 'Student',
+          sid: (f.sid && f.sid.stringValue) || ('AP-' + uid.slice(0, 4).toUpperCase()),
+          klass: (f.klass && f.klass.stringValue) || '',
+          avatar: (f.avatar && f.avatar.stringValue) || '',
+          boost: Number((f.boost && f.boost.integerValue) || 0),
+          quizzes: Number((f.quizzes && f.quizzes.integerValue) || 0),
+          best: Number((f.best && f.best.integerValue) || 0)
+        };
+        changed = true;
+      }).catch(function () {});
+  })).then(function () {
+    if (changed) { save(); if (isChatTab()) render(); }
+  });
+}
+
+function boostStudent(uid) {
+  if (!uid) return;
+  if (!cloudReady()) { toast('Boost needs cloud sync'); return; }
+  if (state.boosted[uid]) { toast('You already boosted this student'); return; }
+  var next = boostOf(uid) + 1;
+  fetch(fbDoc('profiles/' + uid) + '?updateMask.fieldPaths=boost', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Sync.token },
+    body: JSON.stringify({ fields: { boost: { integerValue: String(next) } } })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.error) throw new Error(j.error.message);
+    state.profiles[uid] = state.profiles[uid] || {};
+    state.profiles[uid].boost = next;
+    state.boosted[uid] = true;
+    save(); render();
+    toast('Boosted ' + nameOf(uid) + ' 🔥');
+  }).catch(function (e) { toast('Boost failed: ' + e.message); });
+}
+
+/* ---------- private messages (1 to 1) ---------- */
+function dmThread(uidA, uidB) {
+  return [uidA, uidB].sort().join('__');
+}
+function dmList(uid) {
+  var key = dmThread(myUid(), uid);
+  if (!state.dm[key]) state.dm[key] = [];
+  return state.dm[key];
+}
+function dmSend(uid, text) {
+  var key = dmThread(myUid(), uid);
+  var msg = { id: uid0(), from: myUid(), to: uid, name: account.name || 'Student',
+              text: text, ts: Date.now(), mine: true };
+  dmList(uid).push(msg);
+  save();
+  if (!cloudReady()) { toast('Saved on this device — it will send when cloud is ready'); return true; }
+  fetch(fbDoc('dm/' + key + '/messages'), {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Sync.token },
+    body: JSON.stringify({ fields: {
+      from: { stringValue: myUid() }, to: { stringValue: uid },
+      name: { stringValue: String(account.name || 'Student').slice(0, 40) },
+      text: { stringValue: String(text).slice(0, 600) },
+      ts: { integerValue: String(msg.ts) }
+    } })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.error) throw new Error(j.error.message);
+    msg.docId = j.name ? j.name.split('/').pop() : '';
+    save();
+  }).catch(function (e) { toast('Send failed: ' + e.message); });
+  return true;
+}
+function dmPull(uid, silent) {
+  if (!cloudReady()) return Promise.resolve(false);
+  var key = dmThread(myUid(), uid);
+  return fetch(fbDoc('dm/' + key + '/messages') + '?pageSize=100', {
+    headers: { Authorization: 'Bearer ' + Sync.token }
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    if (j.error) throw new Error(j.error.message);
+    var list = state.dm[key] || [];
+    (j.documents || []).forEach(function (d) {
+      var id = d.name.split('/').pop();
+      if (list.some(function (m) { return m.docId === id; })) return;
+      var f = d.fields || {};
+      list.push({
+        id: 'd_' + id, docId: id,
+        from: (f.from && f.from.stringValue) || '',
+        to: (f.to && f.to.stringValue) || '',
+        name: (f.name && f.name.stringValue) || 'Student',
+        text: (f.text && f.text.stringValue) || '',
+        ts: Number((f.ts && f.ts.integerValue) || 0),
+        mine: (f.from && f.from.stringValue) === myUid()
+      });
+    });
+    list.sort(function (a, b) { return a.ts - b.ts; });
+    state.dm[key] = list;
+    save();
+    if (!silent && chatOpen && chatOpen.type === 'dm' && chatOpen.uid === uid) render();
+    return true;
+  }).catch(function (e) { if (!silent) toast('Sync error: ' + e.message); return false; });
+}
+
+function isChatTab() { return state && state.tab === 'chat'; }
+
+/* uid() already exists; this alias keeps the dm code readable */
+function uid0() { return uid(); }
 function isDevName(n) {
   var x = String(n || '').toLowerCase().replace(/[^a-z]/g, '');
   return x.indexOf('rashed') >= 0;
@@ -2840,161 +3127,336 @@ function renderNotes() {
 }
 
 /* ---------------- CHAT ---------------- */
-function renderChat() {
-  var room = chatRoomNow();
+/* ================= MESSENGER-STYLE CHAT ================= */
+var chatOpen = null;   /* null = inbox | {type:'room',room} | {type:'dm',uid} */
+var cardUid = '';
+
+function chatGoInbox() { chatOpen = null; cardUid = ''; render(); }
+function chatOpenRoom(room) {
+  chatOpen = { type: 'room', room: room };
+  cardUid = '';
+  state.chatRoom = room; state.chatSeen = Date.now(); save(); render();
+  if (cloudReady()) chatPullCloud(room, false);
+}
+function chatOpenDm(uid) {
+  chatOpen = { type: 'dm', uid: uid };
+  cardUid = '';
+  state.dmSeen = state.dmSeen || {};
+  state.dmSeen[dmThread(myUid(), uid)] = Date.now();
+  save(); render();
+  if (cloudReady()) dmPull(uid, false);
+}
+
+function dmUnread(uid) {
+  var key = dmThread(myUid(), uid);
+  var seen = Number((state.dmSeen || {})[key] || 0);
+  return (state.dm[key] || []).filter(function (m) { return !m.mine && m.ts > seen; }).length;
+}
+
+function roomPreview(room) {
+  var all = roomMessages(room) || [];
+  if (!all.length) return 'No messages yet — say hi';
+  var last = all[all.length - 1];
+  return (last.name ? last.name + ': ' : '') + String(last.text || '').slice(0, 42);
+}
+
+function dmPeers() {
+  var me = myUid();
+  var out = [];
+  Object.keys(state.dm || {}).forEach(function (key) {
+    var parts = String(key).split('__');
+    if (parts.indexOf(me) < 0) return;
+    var other = parts[0] === me ? parts[1] : parts[0];
+    if (!other) return;
+    var list = state.dm[key] || [];
+    out.push({ uid: other, last: list.length ? list[list.length - 1] : null, key: key });
+  });
+  out.sort(function (a, b) {
+    return ((b.last && b.last.ts) || 0) - ((a.last && a.last.ts) || 0);
+  });
+  return out;
+}
+
+function inboxHtml() {
+  var live = cloudReady();
+  var html = '<div class="mc-head"><div style="flex:1">' +
+    '<div class="mc-title">Messages</div>' +
+    '<div class="mc-sub">' + esc(account.name || 'Student') + ' · ' + esc(ensureSid()) +
+    ' · ' + esc(klassNow()) + '</div></div>' +
+    '<span class="pill ' + (live ? 'g' : 'y') + '">' + (live ? 'Live' : 'Offline') + '</span></div>';
+
+  var peers = dmPeers();
+  html += '<div class="card" style="padding:6px 12px"><div class="mc-inbox">';
+  chatRooms().forEach(function (r) {
+    var unread = (roomMessages(r) || []).filter(function (m) {
+      return m.uid !== myChatId() && m.ts > Number(state.chatSeen || 0);
+    }).length;
+    html += '<div class="mc-item" data-mc-room="' + esc(r) + '">' +
+      '<div class="mc-av" style="background:linear-gradient(135deg,#22c55e,#0ea5e9)">#</div>' +
+      '<div class="t"><div class="n">' + esc(r) + ' chat</div>' +
+      '<div class="l">' + esc(roomPreview(r)) + '</div></div>' +
+      (unread ? '<div class="mc-badge">' + unread + '</div>' : '') + '</div>';
+  });
+  peers.forEach(function (p) {
+    var n = dmUnread(p.uid);
+    html += '<div class="mc-item" data-mc-dm="' + esc(p.uid) + '">' +
+      cardAvatarHtml(p.uid, 'mc-av') +
+      '<div class="t"><div class="n">' + esc(nameOf(p.uid)) + '</div>' +
+      '<div class="l">' + esc(p.last ? String(p.last.text).slice(0, 42) : 'Private chat') + '</div></div>' +
+      (n ? '<div class="mc-badge">' + n + '</div>' : '') + '</div>';
+  });
+  html += '</div></div>';
+
+  if (!peers.length) {
+    html += '<div class="hint">Karo profile e tap koro → <b>Message</b> chapo, tokhon private chat shuru hobe. ' +
+      'Class er chat e sobai dekhte parbe, private chat e shudhu duijon.</div>';
+  }
+  html += '<div class="hint">Be kind. Do not share passwords or personal details.</div>';
+  return html;
+}
+
+function bubbleHtml(m, opts) {
+  opts = opts || {};
+  var mine = !!opts.mine;
+  var uid = mine ? myUid() : String(m.uid || '').replace(/^fb_/, '');
+  var who = opts.name || nameOf(uid) || m.name || 'Student';
+  var h = '<div class="mc-row' + (mine ? ' me' : '') + '">';
+  if (!mine) h += '<div class="mc-av" data-mc-av="' + esc(uid) + '">' + (profOf(uid).avatar ?
+    '<img src="' + esc(profOf(uid).avatar) + '" alt="">' : esc(initialOf(who))) + '</div>';
+  h += '<div class="mc-body">';
+  if (!mine) {
+    h += '<div class="mc-top"><b style="color:var(--txt)">' + esc(who) + '</b>' +
+      '<span class="mc-sid">' + esc(sidOf(uid)) + '</span></div>';
+  }
+  h += '<div class="mc-bub">' + esc(m.text) + '</div>';
+  h += '<div class="mc-tm">' + esc(fmtTime(m.ts)) + (mine ? ' · sent' : '') + '</div>';
+  if (!mine && opts.actions) {
+    h += '<div class="mc-act">' +
+      '<button data-mc-report="' + esc(m.id) + '">Report</button>' +
+      '<button data-mc-block="' + esc(m.uid) + '" data-name="' + esc(who) + '">Block</button>' +
+      '</div>';
+  }
+  if (mine && opts.actions && !m.cloud) {
+    h += '<div class="mc-act"><button data-mc-del="' + esc(m.id) + '">Delete</button></div>';
+  }
+  h += '</div></div>';
+  return h;
+}
+
+function roomThreadHtml(room) {
   var blocked = state.blocked || [];
-  var all = roomMessages(room);
+  var all = roomMessages(room) || [];
   var msgs = all.filter(function (m) { return blocked.indexOf(m.uid) < 0; });
   var hidden = all.length - msgs.length;
   var live = cloudReady();
 
-  var html = '<div class="chips">' + chatRooms().map(function (r) {
-    return '<div class="chip ' + (r === room ? 'on' : '') + '" data-room="' + esc(r) + '">' + esc(r) + '</div>';
+  var html = '<div class="mc-head"><button class="mc-back" data-mc-back>&larr;</button>' +
+    '<div style="flex:1"><div class="mc-title">' + esc(room) + ' chat</div>' +
+    '<div class="mc-sub">sobai dekhte pabe · ' + msgs.length + ' message(s)</div></div>' +
+    '<span class="pill ' + (live ? 'g' : 'y') + '">' + (live ? 'Live' : 'Offline') + '</span></div>';
+
+  html += '<div class="mc-chips">' + chatRooms().map(function (r) {
+    return '<div class="mc-chip ' + (r === room ? 'on' : '') + '" data-mc-room="' + esc(r) + '">' + esc(r) + '</div>';
   }).join('') + '</div>';
 
-  html += '<div class="card anim" style="padding:11px 13px;margin-bottom:10px;display:flex;align-items:center;gap:9px">' +
-    '<span class="pill ' + (live ? 'g' : 'y') + '">' + (live ? 'Live' : 'Offline') + '</span>' +
-    '<div style="flex:1;min-width:0;font-size:11.5px;color:var(--mut)">' +
-    (live ? 'Messages sync with your Firebase project' : 'Messages stay on this device. Connect cloud sync in Profile to chat between phones.') +
-    '</div></div>';
-
   if (!msgs.length) {
-    html += '<div class="card"><div class="empty">No messages in <b>' + esc(room) + '</b> yet.<br>Say hi to your classmates 👋</div></div>';
+    html += '<div class="card"><div class="empty">No messages in <b>' + esc(room) + '</b> yet.<br>Say hi to your classmates</div></div>';
   } else {
-    html += '<div class="chatwrap">';
     var lastDay = '';
     msgs.forEach(function (m) {
       var dl = dayLabel(m.ts);
       if (dl !== lastDay) { html += '<div class="chatday">' + esc(dl) + '</div>'; lastDay = dl; }
-      var mine = m.uid === myChatId();
-      html += '<div class="bubble ' + (mine ? 'mine' : 'other') + '">' +
-        (mine ? '' : '<div class="who">' + esc(m.name || 'Student') +
-          (isDevName(m.name) ? ' <span class="goldtag">ADMIN</span>' : '') + '</div>') +
-        '<div>' + esc(m.text) + '</div>' +
-        '<div class="tm">' + fmtTime(m.ts) + '</div>' +
-        (mine && !m.cloud ? '<button class="rm" data-delmsg="' + m.id + '">✕</button>' : '') +
-        '</div>';
-      if (!mine) {
-        html += '<div class="msgact">' +
-          '<button data-report="' + m.id + '">⚠ Report</button>' +
-          '<button data-block="' + esc(m.uid) + '" data-blockname="' + esc(m.name || 'Student') + '">🚫 Block</button>' +
-          '</div>';
-      }
+      html += bubbleHtml(m, { mine: m.uid === myChatId(), actions: true });
     });
-    html += '</div>';
   }
-
   if (hidden) {
-    html += '<div style="font-size:11px;color:var(--mut);text-align:center;padding:6px">' +
-      hidden + ' message(s) hidden — you blocked that user. Manage in Profile → Safety.</div>';
+    html += '<div class="hint">' + hidden + ' message(s) hidden — you blocked that user (Profile → Safety).</div>';
   }
 
   html += '<div class="chatbox">' +
     '<input id="msgInput" placeholder="Message ' + esc(room) + '..." maxlength="400" autocomplete="off">' +
-    '<button class="sendbtn" id="sendBtn" title="Send">➤</button></div>';
+    '<button class="sendbtn" id="sendBtn" title="Send">&#10148;</button></div>';
 
-  html += '<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 2px">' +
-    '<div style="font-size:11px;color:var(--mut)" id="chatStatus">' +
-    (live ? msgs.length + ' message(s)' : msgs.length + ' message(s) on this device') + '</div>' +
-    (live ? '<button class="btn ghost sm" id="refreshChat">Refresh</button>' : '') +
-    '</div>';
+  if (live) html += '<div style="text-align:right;padding:4px 2px">' +
+    '<button class="btn ghost sm" id="mcRefresh">Refresh</button></div>';
+  return html;
+}
 
-  html += '<div class="hint">Be kind. Do not share passwords or personal details in the chat.</div>';
+function dmThreadHtml(uid) {
+  var list = dmList(uid);
+  var html = '<div class="mc-head"><button class="mc-back" data-mc-back>&larr;</button>' +
+    cardAvatarHtml(uid, 'mc-av') +
+    '<div style="flex:1"><div class="mc-title">' + esc(nameOf(uid)) + '</div>' +
+    '<div class="mc-sub">' + esc(sidOf(uid)) + ' · private chat</div></div>' +
+    '<span class="pill ' + (cloudReady() ? 'g' : 'y') + '">' + (cloudReady() ? 'Live' : 'Offline') + '</span></div>';
 
+  html += '<div class="hint" style="margin-bottom:10px">Ei kotha shudhu tumi ar ' +
+    esc(nameOf(uid)) + ' dekhte parbe.</div>';
+
+  if (!list.length) {
+    html += '<div class="card"><div class="empty">No messages yet. Say salam to ' + esc(nameOf(uid)) + '</div></div>';
+  } else {
+    list.forEach(function (m) {
+      html += bubbleHtml({ id: m.id, text: m.text, ts: m.ts, uid: m.from, cloud: true },
+        { mine: m.mine, name: m.mine ? (account.name || 'You') : nameOf(uid) });
+    });
+  }
+
+  html += '<div class="chatbox">' +
+    '<input id="msgInput" placeholder="Message ' + esc(nameOf(uid)) + '..." maxlength="400" autocomplete="off">' +
+    '<button class="sendbtn" id="sendBtn" title="Send">&#10148;</button></div>';
+  return html;
+}
+
+function cardHtml(uid) {
+  var p = profOf(uid) || {};
+  var mine = uid === myUid();
+  var boosted = !!(state.boosted || {})[uid];
+  return '<div class="mc-sheet" data-mc-sheet>' +
+    '<div class="mc-sheet-in">' +
+    '<div class="mc-grab"></div>' +
+    cardAvatarHtml(uid, 'mc-av lg').replace('mc-av lg', 'mc-av lg') +
+    '<div class="mc-card-name">' + esc(p.name || 'Student') + (mine ? ' (you)' : '') + '</div>' +
+    '<div class="mc-card-id">' + esc(sidOf(uid)) + (p.klass ? ' · ' + esc(p.klass) : '') + '</div>' +
+    '<div class="mc-stats">' +
+    '<div><b>' + boostOf(uid) + '</b><span>boosts</span></div>' +
+    '<div><b>' + (p.quizzes || 0) + '</b><span>quizzes</span></div>' +
+    '<div><b>' + (p.best || 0) + '%</b><span>best</span></div>' +
+    '</div>' +
+    (mine ? '<div class="mc-note">Ei ta tomar card. Onno ke tap korle ei card ta dekhte pabe.</div>' :
+      '<div class="mc-actions">' +
+      '<button class="boost' + (boosted ? ' done' : '') + '" data-mc-boost="' + esc(uid) + '">' +
+      (boosted ? 'Boosted' : 'Boost') + '</button>' +
+      '<button class="msg" data-mc-msg="' + esc(uid) + '">Message</button>' +
+      '</div>' +
+      '<div class="mc-note">Boost = pochhondo janano. Message = private chat.</div>') +
+    '<div style="margin-top:14px"><button class="btn ghost" data-mc-close style="width:100%">Close</button></div>' +
+    '</div></div>';
+}
+
+function renderChat() {
+  var html = '';
+  if (!chatOpen) html = inboxHtml();
+  else if (chatOpen.type === 'dm') html = dmThreadHtml(chatOpen.uid);
+  else html = roomThreadHtml(chatOpen.room);
+
+  if (cardUid) html += cardHtml(cardUid);
   view.innerHTML = html;
 
-  var list = view.querySelector('.chatwrap');
-  try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {}
+  if (cloudReady()) {
+    if (chatOpen && chatOpen.type === 'room') chatPullCloud(chatOpen.room, true);
+    else if (chatOpen && chatOpen.type === 'dm') dmPull(chatOpen.uid, true);
+    else {
+      var uids = [];
+      (state.messages || []).forEach(function (m) { if (m.uid) uids.push(m.uid); });
+      dmPeers().forEach(function (p) { uids.push('fb_' + p.uid); });
+      ensureProfiles(uids);
+    }
+  }
+  if (chatOpen) {
+    var uids2 = [];
+    if (chatOpen.type === 'room') {
+      (roomMessages(chatOpen.room) || []).forEach(function (m) { if (m.uid) uids2.push(m.uid); });
+    } else uids2.push('fb_' + chatOpen.uid);
+    ensureProfiles(uids2);
+    try { window.scrollTo(0, document.body.scrollHeight); } catch (e) {}
+  }
 
-  view.querySelectorAll('[data-room]').forEach(function (c) {
-    c.onclick = function () {
-      state.chatRoom = c.dataset.room;
-      state.chatSeen = Date.now();
+  /* ---- wiring ---- */
+  var q = function (sel) { return view.querySelectorAll(sel); };
+
+  q('[data-mc-back]').forEach(function (b) { b.onclick = chatGoInbox; });
+  q('[data-mc-room]').forEach(function (b) { b.onclick = function () { chatOpenRoom(b.dataset.mcRoom); }; });
+  q('[data-mc-dm]').forEach(function (b) { b.onclick = function () { chatOpenDm(b.dataset.mcDm); }; });
+  q('[data-mc-av]').forEach(function (b) { b.onclick = function () { cardUid = b.dataset.mcAv; render(); }; });
+  q('[data-mc-close]').forEach(function (b) { b.onclick = function () { cardUid = ''; render(); }; });
+  q('[data-mc-sheet]').forEach(function (b) {
+    b.onclick = function (e) { if (e.target === b) { cardUid = ''; render(); } };
+  });
+  q('[data-mc-boost]').forEach(function (b) {
+    b.onclick = function () { boostStudent(b.dataset.mcBoost); };
+  });
+  q('[data-mc-msg]').forEach(function (b) {
+    b.onclick = function () { chatOpenDm(b.dataset.mcMsg); };
+  });
+
+  q('[data-mc-block]').forEach(function (b) {
+    b.onclick = function () {
+      var target = b.dataset.mcBlock;
+      var who = b.dataset.name || 'this user';
+      if (!target) return;
+      if (!confirm('Block ' + who + '? Their messages will be hidden from you.')) return;
+      if ((state.blocked || []).indexOf(target) < 0) state.blocked.push(target);
+      save(); render(); toast(who + ' blocked');
+    };
+  });
+  q('[data-mc-report]').forEach(function (b) {
+    b.onclick = function () {
+      var id = b.dataset.mcReport, msg = null;
+      (state.messages || []).forEach(function (m) { if (m.id === id) msg = m; });
+      if (!msg) return;
+      if (!confirm('Report this message to the admin?\n\n"' + String(msg.text || '').slice(0, 60) + '"')) return;
+      var rep = {
+        id: uid(), msgId: msg.id, room: msg.room, text: msg.text,
+        reportedUid: msg.uid, reportedName: msg.name, reporterUid: myChatId(), ts: Date.now()
+      };
+      state.reports.push(rep); save();
+      if (cloudReady()) {
+        fetch(fbDoc('reports'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Sync.token },
+          body: JSON.stringify({ fields: {
+            room: { stringValue: String(rep.room || '') },
+            text: { stringValue: String(rep.text || '') },
+            reportedUid: { stringValue: String(rep.reportedUid || '') },
+            reporterUid: { stringValue: String(rep.reporterUid || '') },
+            ts: { integerValue: String(rep.ts) }
+          } })
+        }).catch(function () {});
+      }
+      toast('Reported. The admin will check it.');
+    };
+  });
+  q('[data-mc-del]').forEach(function (b) {
+    b.onclick = function () {
+      state.messages = (state.messages || []).filter(function (m) { return m.id !== b.dataset.mcDel; });
       save(); render();
-      if (cloudReady()) chatPullCloud(chatRoomNow(), false);
     };
   });
 
   var input = document.getElementById('msgInput');
-  var send = function () {
-    var text = (input.value || '').trim();
-    if (!text) return;
-    var msg = {
-      id: uid(), room: chatRoomNow(), uid: myChatId(),
-      name: account.name || 'Student', text: text, ts: Date.now()
-    };
-    state.messages.push(msg);
-    state.chatSeen = Date.now();
-    save();
-    if (cloudReady()) chatPushCloud(msg);
-    render();
-    try { document.getElementById('msgInput').focus(); } catch (e) {}
-  };
-
-  document.getElementById('sendBtn').onclick = send;
-  input.onkeydown = function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); send(); }
-  };
-
-  view.querySelectorAll('[data-report]').forEach(function (b) {
-    b.onclick = function () {
-      var id = b.dataset.report;
-      var msg = null;
-      (state.messages || []).forEach(function (m) { if (m.id === id) msg = m; });
-      if (!msg) return;
-      if (!confirm('Report this message to the admin?\n\n"' + (msg.text || '').slice(0, 60) + '"')) return;
-      var rep1 = {
-        id: uid(), msgId: msg.id, room: msg.room, text: msg.text,
-        reportedUid: msg.uid, reportedName: msg.name,
-        reporterUid: myChatId(), ts: Date.now()
-      };
-      state.reports.push(rep1);
-      save();
-      if (cloudReady()) {
-        fetch('https://firestore.googleapis.com/v1/projects/' + encodeURIComponent(Sync.cfg.projectId) +
-          '/databases/(default)/documents/reports', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + Sync.token },
-          body: JSON.stringify({
-            fields: {
-              room: { stringValue: String(rep1.room || '') },
-              text: { stringValue: String(rep1.text || '') },
-              reportedUid: { stringValue: String(rep1.reportedUid || '') },
-              reporterUid: { stringValue: String(rep1.reporterUid || '') },
-              ts: { integerValue: String(rep1.ts) }
-            }
-          })
-        }).catch(function () {});
+  var sendBtn = document.getElementById('sendBtn');
+  if (input && sendBtn) {
+    var send = function () {
+      var text = (input.value || '').trim();
+      if (!text) return;
+      if (chatOpen && chatOpen.type === 'dm') {
+        dmSend(chatOpen.uid, text);
+        render();
+        var again = document.getElementById('msgInput');
+        if (again) again.focus();
+        return;
       }
-      toast('Reported. Thank you — the admin will check it.');
+      var room = chatRoomNow();
+      var msg = { id: uid(), room: room, uid: myChatId(), name: account.name || 'Student',
+                  text: text, ts: Date.now() };
+      state.messages.push(msg);
+      state.chatSeen = Date.now();
+      save();
+      if (cloudReady()) chatPushCloud(msg);
       render();
+      try { document.getElementById('msgInput').focus(); } catch (e) {}
     };
-  });
+    sendBtn.onclick = send;
+    input.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); send(); } };
+  }
 
-  view.querySelectorAll('[data-block]').forEach(function (b) {
-    b.onclick = function () {
-      var target = b.dataset.block;
-      var who = b.dataset.blockname || 'this user';
-      if (!target) return;
-      if (!confirm('Block ' + who + '? Their messages will be hidden from you.')) return;
-      if ((state.blocked || []).indexOf(target) < 0) state.blocked.push(target);
-      save(); render();
-      toast(who + ' blocked');
-    };
-  });
-
-  view.querySelectorAll('[data-delmsg]').forEach(function (b) {
-    b.onclick = function () {
-      state.messages = state.messages.filter(function (m) { return m.id !== b.dataset.delmsg; });
-      save(); render();
-    };
-  });
-
-  var rf = document.getElementById('refreshChat');
-  if (rf) rf.onclick = function () { chatStatus('Syncing...'); chatPullCloud(chatRoomNow(), false); };
-
-  /* pull once when opening, then keep polling while the chat is on screen */
-  if (cloudReady()) chatPullCloud(room, true);
+  var rf = document.getElementById('mcRefresh');
+  if (rf) rf.onclick = function () {
+    if (chatOpen && chatOpen.type === 'dm') dmPull(chatOpen.uid, false);
+    else chatPullCloud(chatRoomNow(), false);
+    toast('Syncing...');
+  };
 }
 
 /* ---------------- PROFILE / SETTINGS ---------------- */
@@ -3163,7 +3625,7 @@ function renderProfile() {
 
   html += '<div class="hint">Made by <b>Md. Rashed Khan</b> · ' +
     '<a href="mailto:Rexrashed2025@gmail.com" style="color:var(--acc);text-decoration:none">Rexrashed2025@gmail.com</a><br>' +
-    'Amar Porashona v16 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
+    'Amar Porashona v17 · runs offline · questions in bank: ' + allQuestions().length + '</div>';
 
   view.innerHTML = html;
 
