@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delete my data — Amar Porashona</title>
+<style>
+  :root{--bg:#f4f6fa;--card:#fff;--txt:#141a24;--mut:#69738c;--line:#e3e8f1}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif;line-height:1.65;font-size:15px}
+  .wrap{max-width:720px;margin:0 auto;padding:26px 20px 60px}
+  header{display:flex;align-items:center;gap:11px;padding:16px 0 22px}
+  .logo{width:42px;height:42px;border-radius:12px;background:linear-gradient(140deg,#22c55e,#0ea5e9);display:grid;place-items:center;font-weight:800;color:#04120a;font-size:18px}
+  .brand{font-weight:750;font-size:16px}
+  .brand small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}
+  h1{font-size:25px;letter-spacing:-.4px;margin:6px 0 4px}
+  .date{font-size:12.5px;color:var(--mut);margin-bottom:20px}
+  h2{font-size:16px;margin:24px 0 8px}
+  p,li{font-size:14.5px}
+  ol,ul{padding-left:20px;margin:8px 0}
+  li{margin-bottom:6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0}
+  .step{display:flex;gap:11px;align-items:flex-start;margin:10px 0}
+  .num{width:24px;height:24px;border-radius:8px;background:#e8f7ee;color:#15803d;font-weight:750;font-size:12.5px;display:grid;place-items:center;flex:0 0 auto}
+  a{color:#1d4ed8}
+  footer{margin-top:34px;font-size:12.5px;color:var(--mut);border-top:1px solid var(--line);padding-top:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo">A</div>
+    <div class="brand">Amar Porashona<small>আমার পড়াশোনা · Class 8-12 student app</small></div>
+  </header>
+
+  <h1>Delete my data</h1>
+  <div class="date">Applies to the Amar Porashona app · Last updated 27 December 2026</div>
+
+  <p>You can delete your data without asking anyone. Here is exactly what happens, and the three ways to do it.</p>
+
+  <h2>What gets deleted</h2>
+  <ul>
+    <li>Your profile: name, class, optional email, profile photo, password lock</li>
+    <li>All study data: routine, tasks, exams, notes, expenses, MCQ results, questions you added</li>
+    <li>Chat messages stored on the device</li>
+  </ul>
+
+  <h2>Option 1 — Delete from inside the app (fastest)</h2>
+  <div class="card">
+    <div class="step"><div class="num">1</div><div>Open the app and tap your <b>photo / avatar</b> in the top-right corner.</div></div>
+    <div class="step"><div class="num">2</div><div>Scroll down to the <b>Account</b> section.</div></div>
+    <div class="step"><div class="num">3</div><div>Tap <b>Delete this profile &amp; data</b> and confirm.</div></div>
+    <p style="margin:10px 0 0;font-size:13.5px;color:var(--mut)">This immediately erases the profile and everything linked to it on that device. If you have several profiles, repeat for each one.</p>
+  </div>
+
+  <h2>Option 2 — Uninstall or clear app data</h2>
+  <p>Removing the app from your phone (or clearing the browser storage, if you use the web version) deletes all locally stored data. This cannot be undone.</p>
+
+  <h2>Option 3 — Cloud backup and chat</h2>
+  <p>If you connected your own Firebase project (cloud sync) or posted in a chat room, a copy exists in that project:</p>
+  <ol>
+    <li>Open <a href="https://console.firebase.google.com" target="_blank" rel="noopener">console.firebase.google.com</a></li>
+    <li>Select your project → <b>Firestore Database</b></li>
+    <li>Delete your document under <b>studenthub</b> (your backup)</li>
+    <li>Under your class room (for example <b>rClass10</b>), delete the messages you posted</li>
+    <li>Delete any documents in <b>reports</b> that you created</li>
+  </ol>
+  <p>If you would rather have it done for you, email the address below with your display name, your class room and the email you used to sign in. Requests are handled within 7 days.</p>
+
+  <h2>Keep a backup first (optional)</h2>
+  <p>If you want your notes and routine later, open the app → Profile → <b>Backup → Export</b> before deleting. The downloaded file can be restored on a new profile with <b>Restore</b>.</p>
+
+  <h2>Contact</h2>
+  <p>Developer: <b>Md. Rashed Khan</b><br>
+  Email: <a href="mailto:Rexrashed2025@gmail.com">Rexrashed2025@gmail.com</a><br>
+  Response time: within 7 days</p>
+
+  <footer>
+    <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a> · <a href="index.html">Open the app</a>
+  </footer>
+</div>
+</body>
+</html>
