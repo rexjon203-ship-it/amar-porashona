@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0f1115">
+<title>Amar Porashona · Admin</title>
+<style>
+  :root{
+    --bg:#0b1120; --card:#141c2b; --card2:#0f1725; --line:#22304a;
+    --txt:#e9f1fb; --mut:#8ea3c1; --ok:#22c55e; --red:#ef4444; --amber:#f59e0b; --blue:#3b82f6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+  .wrap{max-width:900px;margin:0 auto;padding:20px 14px 70px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+  .dot{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#22c55e,#0ea5e9);
+       display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  h1{font-size:19px;margin:0}
+  header small{display:block;color:var(--mut);font-size:12px;font-weight:400}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+  label{display:block;font-size:12px;color:var(--mut);margin:10px 0 6px;font-weight:600;letter-spacing:.02em}
+  input{width:100%;padding:12px 13px;border-radius:10px;border:1px solid var(--line);
+        background:var(--card2);color:var(--txt);font-size:15px;font-family:inherit}
+  input:focus{outline:2px solid var(--blue);outline-offset:1px}
+  button{font-family:inherit;font-weight:700;font-size:14.5px;border:0;border-radius:10px;
+         padding:12px 18px;cursor:pointer;background:var(--blue);color:#fff}
+  button.ghost{background:#1b2740;color:#cfe0f6;border:1px solid var(--line)}
+  button.danger{background:#3a1620;color:#ffb4b4;border:1px solid #63222c}
+  button.ok{background:#123024;color:#a7f3c6;border:1px solid #1f5a3b}
+  button:disabled{opacity:.5;cursor:not-allowed}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .msg{font-size:13px;padding:10px 12px;border-radius:10px;margin-top:12px;display:none}
+  .msg.err{display:block;background:#2a1a1e;border:1px solid #7a3b3b;color:#ffc9c9}
+  .msg.oks{display:block;background:#14312a;border:1px solid #22c55e;color:#bbf7d0}
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tab{padding:9px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card2);
+       color:var(--mut);font-size:13.5px;font-weight:700;cursor:pointer}
+  .tab.on{background:#16233a;color:#fff;border-color:var(--blue)}
+  .item{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:13px 14px;margin-bottom:10px}
+  .item .txt{font-size:14.5px;margin:6px 0 8px;word-break:break-word}
+  .meta{font-size:11.5px;color:var(--mut);display:flex;gap:10px;flex-wrap:wrap}
+  .meta b{color:#c7d8ee;font-weight:600}
+  .badge{font-size:11px;padding:2px 8px;border-radius:99px;background:#1d2b44;color:#9fc2ea}
+  .empty{color:var(--mut);font-size:14px;text-align:center;padding:26px 0}
+  h2{font-size:15px;margin:0 0 12px;color:#cfe0f6}
+  .who{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+  code{background:#0d1626;padding:2px 6px;border-radius:6px;font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="dot">🛡️</div>
+    <h1>Amar Porashona · Admin<small id="whoami">not signed in</small></h1>
+  </header>
+
+  <section class="card" id="loginCard">
+    <h2>Admin sign in</h2>
+    <label for="em">Email</label>
+    <input id="em" type="email" autocomplete="username" value="rexrashed2025@gmail.com">
+    <label for="pw">Password</label>
+    <input id="pw" type="password" autocomplete="current-password" placeholder="your admin password">
+    <div class="row" style="margin-top:14px">
+      <button id="signin">Sign in</button>
+      <button class="ghost" id="signout" style="display:none">Sign out</button>
+    </div>
+    <div class="msg" id="loginMsg"></div>
+  </section>
+
+  <section id="panel" style="display:none">
+    <div class="tabs">
+      <div class="tab on" data-tab="reports">🚩 Reports <span id="cReports"></span></div>
+      <div class="tab" data-tab="chat">💬 Class chat</div>
+      <div class="tab" data-tab="board">🏆 Leaderboard</div>
+    </div>
+
+    <div class="card">
+      <div class="who" style="margin-bottom:12px">
+        <h2 id="paneTitle">Reported messages</h2>
+        <div class="row">
+          <button class="ghost" id="reload">↻ Refresh</button>
+        </div>
+      </div>
+      <div id="list"><div class="empty">Loading…</div></div>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ------------------------------------------------------------------ config */
+var ADMIN_UID = 'sV5q3moE6HOie9gvWlvSc9c9cvl1';
+var CFG = {
+  apiKey: 'AIzaSyBfxUFZwpxTX8BX2qXzi8LmHn2S39qS5ww',
+  authDomain: 'amar-poramorsho.firebaseapp.com',
+  projectId: 'amar-poramorsho',
+  messagingSenderId: '949228428382',
+  appId: '1:949228428382:web:483c1232a4890e8f1a68cf'
+};
+var ROOTS = ['rClass8','rClass9','rClass10','rClass11','rClass12'];
+var DB = 'https://firestore.googleapis.com/v1/projects/' + CFG.projectId +
+         '/databases/(default)/documents';
+var st = { token: null, uid: null, name: '', tab: 'reports' };
+
+/* ------------------------------------------------------------------ helpers */
+function $(id){ return document.getElementById(id); }
+function esc(s){
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+  });
+}
+function val(field){
+  if (!field) return '';
+  return field.stringValue !== undefined ? field.stringValue
+       : field.integerValue !== undefined ? Number(field.integerValue)
+       : field.doubleValue !== undefined ? field.doubleValue
+       : field.booleanValue !== undefined ? field.booleanValue
+       : '';
+}
+function when(ts){
+  if (!ts) return '—';
+  var d = new Date(Number(ts));
+  if (isNaN(d)) return '—';
+  return d.toLocaleString();
+}
+function setMsg(el, text, kind){
+  el.className = 'msg ' + (kind === 'ok' ? 'oks' : 'err');
+  el.textContent = text;
+  el.style.display = 'block';
+}
+function api(path, opts){
+  opts = opts || {};
+  opts.headers = Object.assign({
+    'Content-Type': 'application/json',
+    'Authorization': 'Bearer ' + st.token
+  }, opts.headers || {});
+  return fetch(DB + path, opts).then(function (r) {
+    return r.json().then(function (j) {
+      if (j && j.error) throw new Error(j.error.message || j.error.status);
+      return j;
+    });
+  });
+}
+
+/* ------------------------------------------------------------------ auth */
+function signIn(){
+  var em = $('em').value.trim(), pw = $('pw').value;
+  if (!em || !pw) { setMsg($('loginMsg'), 'Email and password are required.', 'err'); return; }
+  $('signin').disabled = true;
+  fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + CFG.apiKey, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: em, password: pw, returnSecureToken: true })
+  }).then(function (r) { return r.json(); }).then(function (j) {
+    $('signin').disabled = false;
+    if (j.error) {
+      var m = j.error.message || '';
+      if (m.indexOf('INVALID_PASSWORD') > -1 || m.indexOf('INVALID_LOGIN') > -1) m = 'Wrong email or password.';
+      if (m.indexOf('USER_NOT_FOUND') > -1) m = 'No account with this email. Sign up in the app first.';
+      setMsg($('loginMsg'), m, 'err');
+      return;
+    }
+    var uid = j.localId;
+    $('pw').value = '';
+    if (uid !== ADMIN_UID) {
+      setMsg($('loginMsg'), 'This account is not the admin. Signed in uid: ' + uid, 'err');
+      return;
+    }
+    st.token = j.idToken; st.uid = uid;
+    localStorage.setItem('ap_admin', JSON.stringify({ email: em, ts: Date.now() }));
+    afterLogin(em);
+  }).catch(function (e) {
+    $('signin').disabled = false;
+    setMsg($('loginMsg'), 'Network error: ' + e.message, 'err');
+  });
+}
+
+function afterLogin(email){
+  $('loginMsg').style.display = 'none';
+  $('loginCard').style.display = 'none';
+  $('panel').style.display = 'block';
+  $('signout').style.display = 'inline-block';
+  $('whoami').textContent = 'admin · ' + email + ' · uid ' + st.uid.slice(0, 6) + '…';
+  load();
+}
+
+function signOut(){
+  st.token = null; st.uid = null;
+  $('loginCard').style.display = 'block';
+  $('panel').style.display = 'none';
+  $('signout').style.display = 'none';
+  $('whoami').textContent = 'not signed in';
+  $('list').innerHTML = '<div class="empty">Signed out</div>';
+}
+
+/* ------------------------------------------------------------------ data */
+function load(){
+  if (!st.token) return;
+  $('list').innerHTML = '<div class="empty">Loading…</div>';
+  if (st.tab === 'reports') return loadReports();
+  if (st.tab === 'chat') return loadChat();
+  return loadBoard();
+}
+
+function loadReports(){
+  // admin can list the whole collection (rules: read = isAdmin)
+  api('/reports?pageSize=100').then(function (j){
+    var docs = j.documents || [];
+    $('cReports').textContent = docs.length ? '(' + docs.length + ')' : '';
+    if (!docs.length) { $('list').innerHTML = '<div class="empty">No reports 🎉</div>'; return; }
+    docs.sort(function (a, b) { return (val(b.fields.ts) || 0) - (val(a.fields.ts) || 0); });
+    $('list').innerHTML = docs.map(function (doc) {
+      var f = doc.fields || {}, id = doc.name.split('/').pop();
+      return '<div class="item">' +
+        '<div class="meta"><span class="badge">' + esc(val(f.room)) + '</span>' +
+        '<span>' + esc(when(val(f.ts))) + '</span></div>' +
+        '<div class="txt">“' + esc(val(f.text)) + '”</div>' +
+        '<div class="meta"><span>reported by <b>' + esc(String(val(f.reporterUid)).replace('fb_', '').slice(0, 8)) + '…</b></span>' +
+        '<span>author <b>' + esc(String(val(f.reportedUid)).replace('fb_', '').slice(0, 8)) + '…</b></span></div>' +
+        '<div class="row" style="margin-top:10px">' +
+          '<button class="danger" data-delmsg="' + esc(id) + '" data-room="' + esc(val(f.room)) + '" data-text="' + esc(val(f.text)) + '">Delete message</button>' +
+          '<button class="ok" data-dismiss="' + esc(id) + '">Dismiss report</button>' +
+        '</div></div>';
+    }).join('');
+  }).catch(function (e) {
+    $('list').innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>';
+  });
+}
+
+function loadChat(){
+  var jobs = ROOTS.map(function (room) {
+    return api('/' + room + '?pageSize=40').then(function (j) {
+      return (j.documents || []).map(function (d) {
+        return { room: room, id: d.name.split('/').pop(), f: d.fields || {} };
+      });
+    }).catch(function () { return []; });
+  });
+  Promise.all(jobs).then(function (all) {
+    var msgs = [].concat.apply([], all).sort(function (a, b) {
+      return (val(b.f.ts) || 0) - (val(a.f.ts) || 0);
+    }).slice(0, 60);
+    if (!msgs.length) { $('list').innerHTML = '<div class="empty">No messages yet</div>'; return; }
+    $('list').innerHTML = msgs.map(function (m) {
+      return '<div class="item">' +
+        '<div class="meta"><span class="badge">' + esc(m.room) + '</span>' +
+        '<span><b>' + esc(val(m.f.name) || 'Student') + '</b></span>' +
+        '<span>' + esc(when(val(m.f.ts))) + '</span></div>' +
+        '<div class="txt">' + esc(val(m.f.text)) + '</div>' +
+        '<button class="danger" data-delchat-room="' + esc(m.room) + '" data-delchat-id="' + esc(m.id) + '">Delete message</button>' +
+        '</div>';
+    }).join('');
+  });
+}
+
+function loadBoard(){
+  api('/scores?pageSize=50').then(function (j) {
+    var docs = (j.documents || []).map(function (d) { return d.fields || {}; })
+      .sort(function (a, b) { return (val(b.best) || 0) - (val(a.best) || 0); });
+    if (!docs.length) { $('list').innerHTML = '<div class="empty">No scores yet</div>'; return; }
+    $('list').innerHTML = docs.map(function (f, i) {
+      return '<div class="item"><div class="row" style="justify-content:space-between">' +
+        '<div><b>' + (i + 1) + '. ' + esc(val(f.name) || 'Student') + '</b>' +
+        '<div class="meta"><span>' + esc(val(f.klass) || '') + '</span>' +
+        '<span>' + (val(f.quizzes) || 0) + ' quizzes</span></div></div>' +
+        '<div style="text-align:right"><b>' + (val(f.best) || 0) + '%</b>' +
+        '<div class="meta"><span>' + (val(f.correct) || 0) + '/' + (val(f.total) || 0) + '</span></div></div>' +
+        '</div></div>';
+    }).join('');
+  }).catch(function (e) {
+    $('list').innerHTML = '<div class="empty">Could not load: ' + esc(e.message) + '</div>';
+  });
+}
+
+/* ------------------------------------------------------------------ actions */
+function deleteMessage(room, text, reportId){
+  if (!confirm('Delete this message from ' + room + '?')) return;
+  api('/' + room + '?pageSize=200').then(function (j) {
+    var hit = (j.documents || []).filter(function (d) {
+      return val((d.fields || {}).text) === text;
+    });
+    if (!hit.length) { alert('Message not found (maybe already deleted).'); 
+      if (reportId) return dismissReport(reportId, true); return; }
+    return Promise.all(hit.map(function (d) {
+      return api('/' + room + '/' + d.name.split('/').pop(), { method: 'DELETE' });
+    })).then(function () {
+      if (reportId) return api('/reports/' + reportId, { method: 'DELETE' });
+    }).then(load);
+  }).catch(function (e) { alert('Failed: ' + e.message); });
+}
+
+function dismissReport(id, silent){
+  if (!silent && !confirm('Dismiss this report?')) return;
+  api('/reports/' + id, { method: 'DELETE' }).then(load)
+    .catch(function (e) { alert('Failed: ' + e.message); });
+}
+
+/* ------------------------------------------------------------------ wiring */
+$('signin').onclick = signIn;
+$('signout').onclick = signOut;
+$('reload').onclick = load;
+$('pw').addEventListener('keydown', function (e) { if (e.key === 'Enter') signIn(); });
+
+document.querySelectorAll('.tab').forEach(function (t) {
+  t.onclick = function () {
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+    t.classList.add('on');
+    st.tab = t.dataset.tab;
+    $('paneTitle').textContent = st.tab === 'reports' ? 'Reported messages'
+      : st.tab === 'chat' ? 'Class chat (latest 60)' : 'Leaderboard';
+    load();
+  };
+});
+
+$('list').addEventListener('click', function (e) {
+  var b = e.target.closest('button');
+  if (!b) return;
+  if (b.dataset.delmsg) deleteMessage(b.dataset.room, b.dataset.text, b.dataset.delmsg);
+  else if (b.dataset.dismiss) dismissReport(b.dataset.dismiss);
+  else if (b.dataset.delchatId) {
+    if (!confirm('Delete this message?')) return;
+    api('/' + b.dataset.delchatRoom + '/' + b.dataset.delchatId, { method: 'DELETE' })
+      .then(load).catch(function (err) { alert('Failed: ' + err.message); });
+  }
+});
+
+/* remember the email only (never the password) */
+try {
+  var saved = JSON.parse(localStorage.getItem('ap_admin') || 'null');
+  if (saved && saved.email) $('em').value = saved.email;
+} catch (e) {}
+</script>
+</body>
+</html>
